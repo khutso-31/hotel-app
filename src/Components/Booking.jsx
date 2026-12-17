@@ -100,7 +100,11 @@ export default function Booking({ room, onConfirm }) {
         </form>
 
         <aside className="card booking-summary">
-          <img src={room.img} alt={room.name} />
+          <img
+            src={room.img}
+            alt={room.name}
+            style={{ width: '100%', height: 320, objectFit: 'cover', borderRadius: 16 }}
+          />
           <div className="card-body">
             <p className="eyebrow">Selected room</p>
             <h2>{room.name}</h2>

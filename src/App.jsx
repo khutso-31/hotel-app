@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './Components/Navbar'
 import Home from './Components/Home'
 import RoomDetails from './Components/RoomDetails'
@@ -7,10 +7,15 @@ import Confirmation from './Components/Confirmation'
 import Dashboard from './Components/Dashboard'
 import RoomManagement from './Components/RoomManagement'
 import Checkout from './Components/Checkout'
+import img1 from './assets/Images/img1.png'
+import img2 from './assets/Images/img2.png'
+import img3 from './assets/Images/img3.png'
+import img4 from './assets/Images/img4.png'
 import './App.css'
 
 export default function App() {
-  const [screen, setScreen] = useState('home')
+  const getRoute = () => window.location.hash.replace(/^#\/?/, '') || 'home'
+  const [screen, setScreen] = useState(getRoute)
   const [selectedRoom, setSelectedRoom] = useState(null)
   const [booking, setBooking] = useState(null)
 
@@ -24,73 +29,97 @@ export default function App() {
       size: '42 m²',
       feature: 'Private Balcony',
       desc: 'Stunning ocean view, private balcony and luxury bathroom.',
-      img: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800',
+      img: img1,
     },
     {
       id: 2,
-      name: 'Garden Double',
+      name: 'Garden Suite',
       price: 1850,
       guests: 2,
       bed: 'Queen Bed',
       size: '32 m²',
       feature: 'Garden View',
       desc: 'Peaceful garden view, perfect for couples.',
-      img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800',
+      img: img2,
     },
     {
       id: 3,
-      name: 'Family Room',
+      name: 'Family Suite',
       price: 2950,
       guests: 4,
       bed: '2 Double Beds',
       size: '48 m²',
       feature: 'Family Lounge',
       desc: 'Spacious room for the whole family.',
-      img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800',
+      img: img3,
+    },
+    {
+      id: 4,
+      name: 'Ocean Terrace',
+      price: 3250,
+      guests: 3,
+      bed: 'King Bed',
+      size: '54 m²',
+      feature: 'Private Terrace',
+      desc: 'A spacious retreat with a private ocean-facing terrace.',
+      img: img4,
     },
   ]
 
+  const navigate = (page) => {
+    window.location.hash = `/${page}`
+  }
+
+  useEffect(() => {
+    const handleRouteChange = () => setScreen(getRoute())
+    window.addEventListener('hashchange', handleRouteChange)
+    if (!window.location.hash) window.location.hash = '/home'
+    return () => window.removeEventListener('hashchange', handleRouteChange)
+  }, [])
+
+  const routeName = screen.split('/')[0]
+
   return (
     <>
-      {/* Navbar is now separate */}
-      <Navbar onNavigate={setScreen} onLogin={() => setScreen('dashboard')} />
+      <Navbar onNavigate={navigate} onLogin={() => navigate('dashboard')} />
 
-      {screen === 'home' && (
+      {routeName === 'home' && (
         <Home
           rooms={rooms}
+          heroImage={img1}
           onView={(room) => {
             setSelectedRoom(room)
-            setScreen('details')
+            navigate(`details/${room.id}`)
           }}
         />
       )}
-      {screen === 'details' && (
+      {routeName === 'details' && (
         <RoomDetails
-          room={selectedRoom || rooms[0]}
-          onBack={() => setScreen('home')}
-          onChoose={() => setScreen('booking')}
+          room={
+            selectedRoom ||
+            rooms.find((room) => room.id === Number(screen.split('/')[1])) ||
+            rooms[0]
+          }
+          onBack={() => navigate('home')}
+          onChoose={() => navigate('booking')}
         />
       )}
-      {screen === 'booking' && (
+      {routeName === 'booking' && (
         <Booking
           room={selectedRoom || rooms[0]}
           onConfirm={(data) => {
             setBooking(data)
-            setScreen('confirmation')
+            navigate('confirmation')
           }}
         />
       )}
-      {screen === 'confirmation' && (
-        <Confirmation booking={booking} onHome={() => setScreen('home')} />
+      {routeName === 'confirmation' && (
+        <Confirmation booking={booking} onHome={() => navigate('home')} />
       )}
-      {screen === 'dashboard' && <Dashboard onNew={() => setScreen('booking')} />}
-      {screen === 'rooms' && <RoomManagement />}
-      {screen === 'checkout' && <Checkout />}
+      {routeName === 'dashboard' && <Dashboard onNew={() => navigate('booking')} />}
+      {routeName === 'rooms' && <RoomManagement />}
+      {routeName === 'checkout' && <Checkout />}
 
-      <footer className="footer">
-        12 Beach Road, Sea Point, Cape Town | +27 12 345 6789 | info@vhotel.co.za
-        <br />© 2026 V Hotel. All rights reserved.
-      </footer>
     </>
   )
 }

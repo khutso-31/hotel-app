@@ -1,12 +1,13 @@
+import logo from '../assets/Images/img5.png'
+
 export default function Navbar({ onNavigate, onLogin }) {
   return (
     <header className="header">
-      <div className="logo" onClick={() => onNavigate('home')}>
-        {' '}
-        V <span> HOTEL</span>
-      </div>
+      <button className="logo" onClick={() => onNavigate('home')} aria-label="V Hotel home">
+        <img className="logo-image" src={logo} alt="" />
+      </button>
 
-      <nav>
+      <nav className="site-nav" aria-label="Main navigation">
         <button className="nav-link" onClick={() => onNavigate('home')}>
           Home
         </button>
@@ -21,7 +22,7 @@ export default function Navbar({ onNavigate, onLogin }) {
         </button>
       </nav>
 
-      <button className="btn" onClick={onLogin}>
+      <button className="btn nav-admin" onClick={onLogin}>
         Login/Admin
       </button>
     </header>
